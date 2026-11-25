@@ -1,15 +1,14 @@
-
 <div class="users-container">
 
   <h1>Manage Users</h1>
   <p>Manage all registered users on Labora.</p>
 
-  <button class="add-btn" (click)="showForm = !showForm; showEditForm = false">
+  <button class="add-btn" (click)="showForm.set(!showForm()); showEditForm.set(false)">
     + Add User
   </button>
 
   <!-- Add User Form -->
-  @if (showForm) {
+  @if (showForm()) {
     <div class="user-form">
       <h2>Add New User</h2>
 
@@ -22,6 +21,10 @@
           placeholder="Last Name"
           [(ngModel)]="newUser.lastname" required>
 
+        <input type="email" name="email"
+          placeholder="Email"
+          [(ngModel)]="newUser.email" required>
+
         <input type="text" name="username"
           placeholder="Username"
           [(ngModel)]="newUser.username" required>
@@ -32,13 +35,13 @@
 
         <button type="submit" class="save-btn">Save User</button>
         <button type="button" class="cancel-btn"
-          (click)="showForm = false">Cancel</button>
+          (click)="showForm.set(false)">Cancel</button>
       </form>
     </div>
   }
 
   <!-- Edit User Form -->
-  @if (showEditForm) {
+  @if (showEditForm()) {
     <div class="user-form">
       <h2>Edit User</h2>
 
@@ -51,6 +54,10 @@
           placeholder="Last Name"
           [(ngModel)]="editedUser.lastname" required>
 
+        <input type="email" name="editEmail"
+          placeholder="Email"
+          [(ngModel)]="editedUser.email">
+
         <input type="text" name="editUsername"
           placeholder="Username"
           [(ngModel)]="editedUser.username" required>
@@ -58,21 +65,22 @@
         <button type="submit" class="save-btn">Update User</button>
 
         <button type="button" class="cancel-btn"
-          (click)="showEditForm = false">Cancel</button>
+          (click)="showEditForm.set(false)">Cancel</button>
       </form>
     </div>
   }
 
-  <p>{{ message }}</p>
+  <p>{{ message() }}</p>
 
   <!-- Users Table -->
-  @if (users.length > 0) {
+  @if (users().length > 0) {
     <table>
       <thead>
         <tr>
           <th>ID</th>
           <th>First Name</th>
           <th>Last Name</th>
+          <th>Email</th>
           <th>Username</th>
           <th>Role</th>
           <th>Action</th>
@@ -80,11 +88,12 @@
       </thead>
 
       <tbody>
-        @for (user of users; track user.id) {
+        @for (user of users(); track user.id) {
           <tr>
             <td>{{ user.id }}</td>
             <td>{{ user.firstname }}</td>
             <td>{{ user.lastname }}</td>
+            <td>{{ user.email || '—' }}</td>
             <td>{{ user.username }}</td>
             <td>{{ user.role }}</td>
             <td>

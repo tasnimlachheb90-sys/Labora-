@@ -1,4 +1,15 @@
-const ALLOWED_SORT = ["name", "category", "createdAt", "location"];
+const ALLOWED_SORT = ["name", "category", "status", "createdAt"];
+
+function parseDateOnly(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
+    return null;
+  }
+  const clean = value.trim();
+  const d = new Date(`${clean}T00:00:00Z`);
+  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === clean
+    ? clean
+    : null;
+}
 
 function parseSearchParams(query) {
   const page = Math.max(parseInt(query.page) || 1, 1);
@@ -21,9 +32,8 @@ function parseSearchParams(query) {
     q: (query.q || "").trim(),
     categories: toArray(query.category),
     statuses: toArray(query.status),
-    locations: toArray(query.location),
-    availableFrom: query.availableFrom ? new Date(query.availableFrom) : null,
-    availableTo: query.availableTo ? new Date(query.availableTo) : null,
+    availableFrom: parseDateOnly(query.availableFrom),
+    availableTo: parseDateOnly(query.availableTo),
     page,
     limit,
     sortBy,

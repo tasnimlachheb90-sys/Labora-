@@ -3,9 +3,11 @@ const express = require("express");
 const router = express.Router();
 
 const Course = require("../models/course.model");
+const verifyToken = require("../middleware/auth.middleware");
+const authorizeRoles = require("../middleware/role.middleware");
 
 // GET : afficher tous les cours
-router.get("/", async (req, res) => {
+router.get("/", verifyToken, async (req, res) => {
     console.log("NEW GET COURSES ROUTE EXECUTED");
 
     try {
@@ -26,15 +28,23 @@ router.get("/", async (req, res) => {
 });
 
 // POST : ajouter un cours
-router.post("/", async (req, res) => {
+router.post("/", verifyToken, authorizeRoles("Admin"), async (req, res) => {
     try {
         const { title, description, instructor, duration } = req.body;
 
+        if (![title, description, instructor, duration].every(
+            (v) => typeof v === "string" && v.trim() !== ""
+        )) {
+            return res.status(400).json({
+                message: "All fields are required"
+            });
+        }
+
         const course = await Course.create({
-            title,
-            description,
-            instructor,
-            duration
+            title: title.trim(),
+            description: description.trim(),
+            instructor: instructor.trim(),
+            duration: duration.trim()
         });
 
         res.status(201).json({
@@ -52,10 +62,23 @@ router.post("/", async (req, res) => {
 });
 
 // PUT : modifier un cours
-router.put("/:id", async (req, res) => {
+router.put("/:id", verifyToken, authorizeRoles("Admin"), async (req, res) => {
     try {
-        const { id } = req.params;
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                message: "Invalid course ID"
+            });
+        }
         const { title, description, instructor, duration } = req.body;
+
+        if (![title, description, instructor, duration].every(
+            (v) => typeof v === "string" && v.trim() !== ""
+        )) {
+            return res.status(400).json({
+                message: "All fields are required"
+            });
+        }
 
         const course = await Course.findByPk(id);
 
@@ -66,10 +89,10 @@ router.put("/:id", async (req, res) => {
         }
 
         await course.update({
-            title,
-            description,
-            instructor,
-            duration
+            title: title.trim(),
+            description: description.trim(),
+            instructor: instructor.trim(),
+            duration: duration.trim()
         });
 
         res.status(200).json({
@@ -87,9 +110,14 @@ router.put("/:id", async (req, res) => {
 });
 
 // DELETE : supprimer un cours
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", verifyToken, authorizeRoles("Admin"), async (req, res) => {
     try {
-        const { id } = req.params;
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                message: "Invalid course ID"
+            });
+        }
 
         const course = await Course.findByPk(id);
 

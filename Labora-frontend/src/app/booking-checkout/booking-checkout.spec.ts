@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { BookingCheckout } from './booking-checkout';
 
 describe('BookingCheckout', () => {
@@ -6,8 +8,10 @@ describe('BookingCheckout', () => {
   let fixture: ComponentFixture<BookingCheckout>;
 
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [BookingCheckout],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BookingCheckout);

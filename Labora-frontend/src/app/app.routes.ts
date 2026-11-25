@@ -60,6 +60,8 @@ export const routes: Routes = [
     path: 'manage-courses',
     component: ManageCourses,
     canActivate: [adminGuard]
-  }
+  },
+
+  { path: '**', redirectTo: '' }
 
 ];

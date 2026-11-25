@@ -12,44 +12,31 @@ export class UserService {
 
   constructor(private http: HttpClient) {}
 
+  private authHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token');
+    return token
+      ? new HttpHeaders({ Authorization: `Bearer ${token}` })
+      : new HttpHeaders();
+  }
+
   // Get all users
   getAllUsers(): Observable<any[]> {
-    const token = localStorage.getItem('token');
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`
-    });
-
-    return this.http.get<any[]>(this.apiUrl, { headers });
+    return this.http.get<any[]>(this.apiUrl, { headers: this.authHeaders() });
   }
 
   // Add a new user
   addUser(user: any): Observable<any> {
-    const token = localStorage.getItem('token');
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`
-    });
-
-    return this.http.post(`${this.apiUrl}/register`, user, { headers });
+    return this.http.post(`${this.apiUrl}/register`, user, { headers: this.authHeaders() });
   }
 
   // Delete a user
   deleteUser(id: number): Observable<any> {
-    const token = localStorage.getItem('token');
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`
-    });
-
-    return this.http.delete(`${this.apiUrl}/${id}`, { headers });
+    return this.http.delete(`${this.apiUrl}/${id}`, { headers: this.authHeaders() });
   }
 
   // Update a user
   updateUser(id: number, user: any): Observable<any> {
-    const token = localStorage.getItem('token');
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`
-    });
-
-    return this.http.put(`${this.apiUrl}/${id}`, user, { headers });
+    return this.http.put(`${this.apiUrl}/${id}`, user, { headers: this.authHeaders() });
   }
 
 }

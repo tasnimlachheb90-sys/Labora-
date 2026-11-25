@@ -8,7 +8,7 @@ import { Equipment as EquipmentModel } from '../models/equipment';
   providedIn: 'root'
 })
 export class Equipment {
-  private apiUrl = 'http://127.0.0.1:3000/api/equipment';
+  private apiUrl = 'http://localhost:3001/api/equipment';
 
   constructor(private http: HttpClient) {}
 

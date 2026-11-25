@@ -1,4 +1,3 @@
-
 import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -6,53 +5,53 @@ import {
   ReservationModel
 } from '../services/reservation.service';
 
+function getStoredUserId(): number {
+  try {
+    const id = Number(JSON.parse(localStorage.getItem('user') || '{}')?.id);
+    return Number.isInteger(id) && id > 0 ? id : 0;
+  } catch {
+    return 0;
+  }
+}
+
 @Component({
   selector: 'app-my-reservations',
-  standalone: true,
   imports: [FormsModule],
   templateUrl: './my-reservations.html',
   styleUrl: './my-reservations.css',
 })
 export class MyReservations implements OnInit {
-
-  userId = Number(
-    JSON.parse(localStorage.getItem('user') || '{}').id
-  );
+  userId = getStoredUserId();
+  today = new Date().toISOString().slice(0, 10);
 
   reservations = signal<ReservationModel[]>([]);
   message = signal('');
   isError = signal(false);
 
-  editingId: number | null = null;
+  editingId = signal<number | null>(null);
   editStart = '';
   editEnd = '';
+  private editOriginalStart = '';
 
-  constructor(
-    private reservationService: ReservationService
-  ) {}
+  constructor(private reservationService: ReservationService) {}
 
   ngOnInit(): void {
     this.load();
   }
 
-  // Charger les réservations de l'utilisateur connecté
   load(): void {
-    console.log('USER ID:', this.userId);
+    this.userId = getStoredUserId();
+    if (!this.userId) {
+      this.reservations.set([]);
+      return;
+    }
 
     this.reservationService
       .getMine(this.userId, 'active')
       .subscribe({
         next: (list) => {
-          console.log('RESERVATIONS RECEIVED:', list);
-
           this.reservations.set(list);
-
-          console.log(
-            'RESERVATIONS IN SIGNAL:',
-            this.reservations()
-          );
         },
-
         error: (err) => {
           console.error('RESERVATIONS ERROR:', err);
           this.show('Cannot load reservations', true);
@@ -60,20 +59,28 @@ export class MyReservations implements OnInit {
       });
   }
 
-  // Modifier les dates
   startEdit(r: ReservationModel): void {
-    this.editingId = r.id;
+    this.editingId.set(r.id);
     this.editStart = r.startDate;
     this.editEnd = r.endDate;
+    this.editOriginalStart = r.startDate;
   }
 
-  // Annuler la modification
   cancelEdit(): void {
-    this.editingId = null;
+    this.editingId.set(null);
   }
 
-  // Enregistrer les nouvelles dates
   saveEdit(id: number): void {
+    if (!this.editStart || !this.editEnd || this.editEnd < this.editStart) {
+      this.show('End date must be on or after start date', true);
+      return;
+    }
+
+    if (this.editStart !== this.editOriginalStart && this.editStart < this.today) {
+      this.show('Start date cannot be in the past', true);
+      return;
+    }
+
     this.reservationService
       .update(id, {
         startDate: this.editStart,
@@ -81,11 +88,10 @@ export class MyReservations implements OnInit {
       })
       .subscribe({
         next: () => {
-          this.editingId = null;
+          this.editingId.set(null);
           this.show('Reservation updated', false);
           this.load();
         },
-
         error: (err) => {
           this.show(
             err.error?.message ?? 'Update failed',
@@ -95,7 +101,6 @@ export class MyReservations implements OnInit {
       });
   }
 
-  // Annuler une réservation
   cancel(id: number): void {
     if (!confirm('Cancel this reservation?')) {
       return;
@@ -103,10 +108,12 @@ export class MyReservations implements OnInit {
 
     this.reservationService.cancel(id).subscribe({
       next: () => {
+        if (this.editingId() === id) {
+          this.editingId.set(null);
+        }
         this.show('Reservation cancelled', false);
         this.load();
       },
-
       error: (err) => {
         this.show(
           err.error?.message ?? 'Cancel failed',
@@ -116,7 +123,6 @@ export class MyReservations implements OnInit {
     });
   }
 
-  // Afficher un message
   private show(text: string, error: boolean): void {
     this.message.set(text);
     this.isError.set(error);

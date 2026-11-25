@@ -22,6 +22,12 @@ const userController = {
             const cleanEmail = email.trim().toLowerCase();
             const cleanUsername = username.trim();
 
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+                return res.status(400).json({
+                    message: "Invalid email format"
+                });
+            }
+
             // Vérifier si username existe
             const existingUsername = await User.findOne({
                 where: { username: cleanUsername }
@@ -127,7 +133,7 @@ const userController = {
                 },
                 process.env.JWT_SECRET_ACCESS,
                 {
-                    expiresIn: "15m"
+                    expiresIn: "2h"
                 }
             );
 
@@ -287,6 +293,12 @@ const userController = {
 
                 const cleanEmail = email.trim().toLowerCase();
 
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+                    return res.status(400).json({
+                        message: "Invalid email format"
+                    });
+                }
+
                 if (cleanEmail !== user.email) {
                     const existingEmail = await User.findOne({
                         where: { email: cleanEmail }
@@ -304,7 +316,7 @@ const userController = {
 
             // Modifier password
             if (password !== undefined) {
-                if (typeof password !== "string" || !password) {
+                if (typeof password !== "string" || !password.trim()) {
                     return res.status(400).json({
                         message: "Invalid password"
                     });

@@ -1,23 +1,28 @@
-
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
+interface StoredUser {
+  username?: string;
+  email?: string;
+  role?: string;
+}
 
 @Component({
   selector: 'app-profile',
-  standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './profile.html',
   styleUrl: './profile.css'
 })
 export class Profile implements OnInit {
-
-  user: any = {};
+  user: StoredUser = {};
 
   ngOnInit(): void {
-    const savedUser = localStorage.getItem('user');
-
-    if (savedUser) {
-      this.user = JSON.parse(savedUser);
+    try {
+      const savedUser = localStorage.getItem('user');
+      if (savedUser) {
+        this.user = JSON.parse(savedUser) || {};
+      }
+    } catch {
+      this.user = {};
     }
   }
 }

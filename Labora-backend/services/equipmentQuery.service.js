@@ -1,6 +1,6 @@
 const { Op } = require("sequelize");
 const Equipment = require("../models/Equipment");
-const Reservation = require("../models/Reservation");
+const Reservation = require("../models/reservations");
 
 async function searchEquipment(p) {
   const where = {};
@@ -11,26 +11,27 @@ async function searchEquipment(p) {
       { name: like },
       { description: like },
       { category: like },
-      { location: like },
-      { serialNumber: like },
     ];
   }
 
   if (p.categories.length) where.category = { [Op.in]: p.categories };
   if (p.statuses.length) where.status = { [Op.in]: p.statuses };
-  if (p.locations.length) where.location = { [Op.in]: p.locations };
 
-  if (p.availableFrom && p.availableTo) {
+  const from = p.availableFrom || p.availableTo;
+  const to = p.availableTo || p.availableFrom;
+  if (from && to) {
+    const start = from <= to ? from : to;
+    const end = from <= to ? to : from;
     const busy = await Reservation.findAll({
       attributes: ["equipmentId"],
       where: {
-        status: { [Op.in]: ["pending", "approved"] },
-        startDate: { [Op.lt]: p.availableTo },
-        endDate: { [Op.gt]: p.availableFrom },
+        status: "active",
+        startDate: { [Op.lte]: end },
+        endDate: { [Op.gte]: start },
       },
       raw: true,
     });
-    const busyIds = busy.map((r) => r.equipmentId);
+    const busyIds = [...new Set(busy.map((r) => r.equipmentId))];
     if (busyIds.length) where.id = { [Op.notIn]: busyIds };
   }
 

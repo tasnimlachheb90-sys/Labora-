@@ -1,4 +1,4 @@
-@if (showSidebar) {
+@if (showSidebar()) {
   <div class="app-layout">
 
     <aside class="sidebar">
@@ -32,7 +32,7 @@
           My Reservations
         </a>
 
-        @if (userRole === 'Admin') {
+        @if (userRole() === 'Admin') {
 
           <a routerLink="/manage-users"
              routerLinkActive="active"
@@ -55,7 +55,7 @@
         <div class="sidebar-user">
           <span>👤</span>
           <div>
-            <strong>{{ userName }}</strong>
+            <strong>{{ userName() }}</strong>
             <small>Welcome back!</small>
           </div>
         </div>

@@ -1,19 +1,15 @@
-
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CourseService } from '../../services/course.service';
 
 @Component({
   selector: 'app-manage-courses',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './manage-courses.html',
   styleUrl: './manage-courses.css'
 })
 export class ManageCourses implements OnInit {
-
-  courses: any[] = [];
+  courses = signal<any[]>([]);
 
   course = {
     title: '',
@@ -22,9 +18,9 @@ export class ManageCourses implements OnInit {
     duration: ''
   };
 
-  editingId: number | null = null;
-  message = '';
-  errorMessage = '';
+  editingId = signal<number | null>(null);
+  message = signal('');
+  errorMessage = signal('');
 
   constructor(private courseService: CourseService) {}
 
@@ -32,32 +28,22 @@ export class ManageCourses implements OnInit {
     this.loadCourses();
   }
 
-  // Afficher tous les cours
   loadCourses(): void {
     this.courseService.getCourses().subscribe({
       next: (response: any) => {
-
-        this.courses = response.data || [];
-        console.log('IDS DES COURS :', this.courses.map(c => c.id));
-
-        console.log(
-          'COURS REÇUS DU BACKEND :',
-          this.courses
-        );
-
-        this.errorMessage = '';
+        this.courses.set(response.data || []);
+        this.errorMessage.set('');
       },
       error: (error) => {
         console.error('Erreur chargement des cours :', error);
-        this.errorMessage = 'Unable to load courses.';
+        this.errorMessage.set('Unable to load courses.');
       }
     });
   }
 
-  // Ajouter ou modifier un cours
   saveCourse(): void {
-    this.message = '';
-    this.errorMessage = '';
+    this.message.set('');
+    this.errorMessage.set('');
 
     if (
       !this.course.title.trim() ||
@@ -65,101 +51,89 @@ export class ManageCourses implements OnInit {
       !this.course.instructor.trim() ||
       !this.course.duration.trim()
     ) {
-      this.errorMessage = 'Please fill in all fields.';
+      this.errorMessage.set('Please fill in all fields.');
       return;
     }
 
-    if (this.editingId === null) {
+    const payload = {
+      title: this.course.title.trim(),
+      description: this.course.description.trim(),
+      instructor: this.course.instructor.trim(),
+      duration: this.course.duration.trim()
+    };
 
-      // Ajouter un cours
-      this.courseService.addCourse(this.course).subscribe({
+    const currentEditingId = this.editingId();
+    if (currentEditingId === null) {
+      this.courseService.addCourse(payload).subscribe({
         next: () => {
-          this.message = 'Course added successfully!';
+          this.message.set('Course added successfully!');
           this.resetForm();
           this.loadCourses();
         },
         error: (error) => {
           console.error('Erreur ajout :', error);
-          this.errorMessage =
-            error.error?.message || 'Error adding course.';
+          this.errorMessage.set(
+            error.error?.message || 'Error adding course.'
+          );
         }
       });
-
     } else {
-
-      // Modifier un cours
-      this.courseService.updateCourse(
-        this.editingId,
-        this.course
-      ).subscribe({
+      this.courseService.updateCourse(currentEditingId, payload).subscribe({
         next: () => {
-          this.message = 'Course updated successfully!';
+          this.message.set('Course updated successfully!');
           this.resetForm();
           this.loadCourses();
         },
         error: (error) => {
           console.error('Erreur modification :', error);
-          this.errorMessage =
-            error.error?.message || 'Error updating course.';
+          this.errorMessage.set(
+            error.error?.message || 'Error updating course.'
+          );
         }
       });
     }
   }
 
-  // Préparer la modification
   editCourse(course: any): void {
-
-    this.editingId = course.id;
-
+    this.editingId.set(course.id);
     this.course = {
       title: course.title,
       description: course.description,
       instructor: course.instructor,
       duration: course.duration
     };
-
-    this.message = '';
-    this.errorMessage = '';
+    this.message.set('');
+    this.errorMessage.set('');
   }
 
-  // Supprimer un cours
   deleteCourse(id: number): void {
-
-    console.log('IDENTIFIANT À SUPPRIMER :', id);
-
     if (confirm('Are you sure you want to delete this course?')) {
-
       this.courseService.deleteCourse(id).subscribe({
-        next: (response: any) => {
-
-          console.log('RÉPONSE SUPPRESSION :', response);
-
-          this.message = 'Course deleted successfully!';
-          this.errorMessage = '';
-
+        next: () => {
+          if (this.editingId() === id) {
+            this.resetForm();
+          }
+          this.message.set('Course deleted successfully!');
+          this.errorMessage.set('');
           this.loadCourses();
         },
         error: (error) => {
-
           console.error('ERREUR SUPPRESSION :', error);
-
-          this.errorMessage =
-            error.error?.message || 'Error deleting course.';
+          this.errorMessage.set(
+            error.error?.message || 'Error deleting course.'
+          );
         }
       });
     }
   }
 
-  // Vider le formulaire
   resetForm(): void {
-
     this.course = {
       title: '',
       description: '',
       instructor: '',
       duration: ''
     };
-
-    this.editingId = null;
+    this.editingId.set(null);
   }
 }

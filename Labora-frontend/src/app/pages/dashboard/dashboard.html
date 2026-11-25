@@ -25,7 +25,7 @@
 
     <section class="stats-grid">
 
-      @for (stat of stats; track stat.title) {
+      @for (stat of stats(); track stat.title) {
         <div class="stat-card" [class]="stat.color">
           <div class="stat-icon">{{ stat.icon }}</div>
           <div>

@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { SearchPage } from './features/search/search-page/search-page';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-{ path: 'dashboard', component: Dashboard },
+  { path: '', redirectTo: 'search', pathMatch: 'full' },
   { path: 'search', component: SearchPage },
 ];

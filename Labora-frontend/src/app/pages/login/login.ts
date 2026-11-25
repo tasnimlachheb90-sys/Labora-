@@ -1,12 +1,10 @@
-
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
 
 @Component({
   selector: 'app-login',
-  standalone: true,
   imports: [FormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.css',
@@ -14,7 +12,7 @@ import { Auth } from '../../services/auth';
 export class Login {
   username = '';
   password = '';
-  message = '';
+  message = signal('');
 
   constructor(
     private auth: Auth,
@@ -22,23 +20,30 @@ export class Login {
   ) {}
 
   onLogin() {
-    this.message = 'Connexion en cours...';
+    const cleanUsername = this.username.trim();
+    if (!cleanUsername || !this.password) {
+      this.message.set('Username and password are required.');
+      return;
+    }
 
-    this.auth.login(this.username, this.password).subscribe({
+    this.message.set('Connexion en cours...');
+
+    this.auth.login(cleanUsername, this.password).subscribe({
       next: (response: any) => {
+        if (!response?.token || !response?.user) {
+          this.message.set('Réponse invalide du serveur.');
+          return;
+        }
         localStorage.setItem('token', response.token);
         localStorage.setItem('user', JSON.stringify(response.user));
 
-        console.log('UTILISATEUR CONNECTÉ :', response.user);
-
-        this.message = 'Connexion réussie !';
-
+        this.message.set('Connexion réussie !');
         this.router.navigate(['/dashboard']);
       },
-
       error: (error) => {
-        this.message =
-          error.error?.message || 'Erreur de connexion au serveur.';
+        this.message.set(
+          error.error?.message || 'Erreur de connexion au serveur.'
+        );
       }
     });
   }

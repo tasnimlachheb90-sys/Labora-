@@ -4,6 +4,7 @@ const express = require("express");
 const path = require("path");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
+const multer = require("multer");
 const app = express();
 const port = process.env.PORT || 3001;
 
@@ -27,7 +28,7 @@ console.log("COURSE ROUTES LOADED:", typeof courseRoutes);
 
 // Configuration CORS
 app.use(cors({
-    origin: "*",
+    origin: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true
@@ -63,6 +64,18 @@ app.use("/api/reservations", reservationRoutes);
 // Routes des équipements
 app.use("/api/equipment", equipmentRouter);
 
+// Error handler (malformed JSON, Multer upload errors, etc.)
+app.use((err, req, res, next) => {
+    if (err instanceof multer.MulterError || err?.message === "Seules les images sont autorisées") {
+        return res.status(400).json({ message: err.message });
+    }
+    if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+        return res.status(400).json({ message: "Invalid JSON payload" });
+    }
+    console.error("Unhandled error:", err);
+    return res.status(err.status || 500).json({ message: err.message || "Internal server error" });
+});
+
 console.log("ALL ROUTES REGISTERED");
 
 // Connexion à la base de données et démarrage du serveur
@@ -71,16 +84,7 @@ async function testConnection() {
         await db.authenticate();
         console.log("Database connected successfully");
 
-        await User.sync({ alter: true });
-        console.log("User table synchronized successfully");
-
-        await Course.sync();
-        console.log("Course table synchronized successfully");
-
-        await Reservation.sync();
-        console.log("Reservations table synchronized successfully");
-
-        await db.sync({ alter: true });
+        await db.sync();
         console.log("All tables synchronized successfully");
 
         app.listen(port, () => {

@@ -10,12 +10,31 @@ const deleteImage = (filename) => {
   fs.unlink(path.join(__dirname, "..", "uploads", filename), () => {});
 };
 
+const isPositiveInt = (v) => {
+  const n = Number(v);
+  return Number.isInteger(n) && n > 0;
+};
+
+const pickEquipmentFields = (body) => {
+  const data = {};
+  if (body.name !== undefined) data.name = body.name;
+  if (body.description !== undefined) data.description = body.description;
+  if (body.category !== undefined) data.category = body.category;
+  if (body.status !== undefined) data.status = body.status;
+  return data;
+};
+
 // Create
 exports.create = async (req, res) => {
   try {
     console.log("BODY:", req.body);
 
-    const data = { ...req.body };
+    const data = pickEquipmentFields(req.body);
+    if (typeof data.name !== "string" || !data.name.trim()) {
+      if (req.file) deleteImage(req.file.filename);
+      return res.status(400).json({ message: "Equipment name is required" });
+    }
+    data.name = data.name.trim();
     if (req.file) data.image = req.file.filename;
 
     const equipment = await Equipment.create(data);
@@ -39,7 +58,10 @@ exports.getAll = async (req, res) => {
 // Read one
 exports.getOne = async (req, res) => {
   try {
-    const equipment = await Equipment.findByPk(req.params.id);
+    if (!isPositiveInt(req.params.id)) {
+      return res.status(400).json({ message: "Invalid equipment ID" });
+    }
+    const equipment = await Equipment.findByPk(Number(req.params.id));
     if (!equipment) return res.status(404).json({ message: "Introuvable" });
     res.json(equipment);
   } catch (err) {
@@ -50,12 +72,23 @@ exports.getOne = async (req, res) => {
 // Update
 exports.update = async (req, res) => {
   try {
-    const equipment = await Equipment.findByPk(req.params.id);
+    if (!isPositiveInt(req.params.id)) {
+      if (req.file) deleteImage(req.file.filename);
+      return res.status(400).json({ message: "Invalid equipment ID" });
+    }
+    const equipment = await Equipment.findByPk(Number(req.params.id));
     if (!equipment) {
       if (req.file) deleteImage(req.file.filename);
       return res.status(404).json({ message: "Introuvable" });
     }
-    const data = { ...req.body };
+    const data = pickEquipmentFields(req.body);
+    if (data.name !== undefined) {
+      if (typeof data.name !== "string" || !data.name.trim()) {
+        if (req.file) deleteImage(req.file.filename);
+        return res.status(400).json({ message: "Equipment name cannot be empty" });
+      }
+      data.name = data.name.trim();
+    }
     if (req.file) {
       deleteImage(equipment.image);
       data.image = req.file.filename;
@@ -71,7 +104,10 @@ exports.update = async (req, res) => {
 // Delete
 exports.remove = async (req, res) => {
   try {
-    const equipment = await Equipment.findByPk(req.params.id);
+    if (!isPositiveInt(req.params.id)) {
+      return res.status(400).json({ message: "Invalid equipment ID" });
+    }
+    const equipment = await Equipment.findByPk(Number(req.params.id));
     if (!equipment) return res.status(404).json({ message: "Introuvable" });
     deleteImage(equipment.image);
     await equipment.destroy();
@@ -100,7 +136,9 @@ exports.getFilters = async (req, res) => {
           group: [col],
           raw: true,
         })
-      ).map((r) => r[col]);
+      )
+        .map((r) => r[col])
+        .filter((v) => v !== null && v !== "");
 
     const [categories, statuses] = await Promise.all([
       get("category"),

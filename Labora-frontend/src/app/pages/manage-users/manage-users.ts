@@ -1,5 +1,4 @@
-
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../../services/user.service';
 
@@ -10,16 +9,16 @@ import { UserService } from '../../services/user.service';
   styleUrl: './manage-users.css',
 })
 export class ManageUsers implements OnInit {
+  users = signal<any[]>([]);
+  message = signal('Chargement des utilisateurs...');
 
-  users: any[] = [];
-  message = 'Chargement des utilisateurs...';
-
-  showForm = false;
-  showEditForm = false;
+  showForm = signal(false);
+  showEditForm = signal(false);
 
   newUser = {
     firstname: '',
     lastname: '',
+    email: '',
     username: '',
     password: ''
   };
@@ -28,46 +27,58 @@ export class ManageUsers implements OnInit {
     id: 0,
     firstname: '',
     lastname: '',
+    email: '',
     username: ''
   };
 
-  constructor(
-    private userService: UserService,
-    private cdr: ChangeDetectorRef
-  ) {}
+  constructor(private userService: UserService) {}
 
   ngOnInit(): void {
     this.loadUsers();
   }
 
-  // Load users
   loadUsers(): void {
     this.userService.getAllUsers().subscribe({
       next: (data) => {
-        this.users = data;
-        this.message = '';
-        this.cdr.detectChanges();
+        this.users.set(data);
+        this.message.set('');
       },
       error: (error) => {
         console.error(error);
-        this.message = 'Erreur lors du chargement des utilisateurs.';
-        this.cdr.detectChanges();
+        this.message.set('Erreur lors du chargement des utilisateurs.');
       }
     });
   }
 
-  // Add user
   addUser(): void {
-    this.userService.addUser(this.newUser).subscribe({
+    if (
+      !this.newUser.firstname.trim() ||
+      !this.newUser.lastname.trim() ||
+      !this.newUser.email.trim() ||
+      !this.newUser.username.trim() ||
+      !this.newUser.password
+    ) {
+      alert('All fields are required');
+      return;
+    }
+
+    this.userService.addUser({
+      firstname: this.newUser.firstname.trim(),
+      lastname: this.newUser.lastname.trim(),
+      email: this.newUser.email.trim(),
+      username: this.newUser.username.trim(),
+      password: this.newUser.password
+    }).subscribe({
       next: (response) => {
         alert(response.message);
         this.newUser = {
           firstname: '',
           lastname: '',
+          email: '',
           username: '',
           password: ''
         };
-        this.showForm = false;
+        this.showForm.set(false);
         this.loadUsers();
       },
       error: (error) => {
@@ -76,7 +87,6 @@ export class ManageUsers implements OnInit {
     });
   }
 
-  // Delete user
   deleteUser(id: number): void {
     const confirmation = confirm(
       'Are you sure you want to delete this user?'
@@ -85,6 +95,9 @@ export class ManageUsers implements OnInit {
     if (confirmation) {
       this.userService.deleteUser(id).subscribe({
         next: (response) => {
+          if (this.editedUser.id === id) {
+            this.showEditForm.set(false);
+          }
           alert(response.message || 'User deleted successfully!');
           this.loadUsers();
         },
@@ -96,32 +109,41 @@ export class ManageUsers implements OnInit {
     }
   }
 
-  // Open edit form
   editUser(user: any): void {
     this.editedUser = {
       id: user.id,
       firstname: user.firstname,
       lastname: user.lastname,
+      email: user.email || '',
       username: user.username
     };
 
-    this.showEditForm = true;
-    this.showForm = false;
+    this.showEditForm.set(true);
+    this.showForm.set(false);
   }
 
-  // Update user
   updateUser(): void {
-    this.userService.updateUser(
-      this.editedUser.id,
-      {
-        firstname: this.editedUser.firstname,
-        lastname: this.editedUser.lastname,
-        username: this.editedUser.username
-      }
-    ).subscribe({
+    const firstname = this.editedUser.firstname.trim();
+    const lastname = this.editedUser.lastname.trim();
+    const username = this.editedUser.username.trim();
+    if (!firstname || !lastname || !username) {
+      alert('First name, last name and username are required');
+      return;
+    }
+
+    const payload: Record<string, string> = {
+      firstname,
+      lastname,
+      username
+    };
+    if (this.editedUser.email.trim()) {
+      payload['email'] = this.editedUser.email.trim();
+    }
+
+    this.userService.updateUser(this.editedUser.id, payload).subscribe({
       next: (response) => {
         alert(response.message || 'User updated successfully!');
-        this.showEditForm = false;
+        this.showEditForm.set(false);
         this.loadUsers();
       },
       error: (error) => {
@@ -130,5 +152,4 @@ export class ManageUsers implements OnInit {
       }
     });
   }
-
 }
