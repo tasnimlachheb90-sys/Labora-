@@ -1,38 +1,166 @@
+
 .wrap {
   display: flex;
-  gap: 16px;
-  padding: 16px;
-  max-width: 900px;
+  gap: 22px;
+  padding: 25px;
+  width: 100%;
+  max-width: 1200px;
   margin: 0 auto;
   box-sizing: border-box;
-  align-items: flex-start;
+  align-items: stretch;
 }
 
+/* FILTER */
+
 .side {
-  width: 160px;
-  min-width: 160px;
+  width: 190px;
+  min-width: 190px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 15px;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #edf0f6;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
 }
+
+.side h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: #26334d;
+  margin: 0;
+}
+
+.side select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #e1e5ef;
+  border-radius: 8px;
+  background: #f9faff;
+  color: #34405a;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.side select:focus {
+  border-color: #6477d9;
+  box-shadow: 0 0 0 3px rgba(100, 119, 217, 0.10);
+}
+
+/* CALENDAR */
 
 .cal {
   flex: 1;
-  min-width: 0;          /* yخalli el calendrier ya5ou el blasa el 9aya */
-  background: #fff;
-  padding: 8px;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  font-size: 12px;
+  min-width: 0;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #edf0f6;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
+  font-size: 13px;
 }
 
+/* FULLCALENDAR TITLE */
+
 :host ::ng-deep .fc .fc-toolbar-title {
-  font-size: 1.1rem;
+  font-size: 20px;
+  font-weight: 700;
+  color: #26334d;
 }
+
+/* BUTTONS */
+
 :host ::ng-deep .fc .fc-button {
-  padding: 2px 8px;
+  background: #6477d9;
+  border: none;
+  border-radius: 7px;
+  padding: 8px 12px;
   font-size: 12px;
+  box-shadow: none;
+  text-transform: capitalize;
 }
+
+:host ::ng-deep .fc .fc-button:hover {
+  background: #5063c4;
+}
+
+:host ::ng-deep .fc .fc-button:focus {
+  box-shadow: none;
+}
+
+:host ::ng-deep .fc .fc-button-primary:disabled {
+  background: #aab5e7;
+}
+
+/* DAYS */
+
+:host ::ng-deep .fc .fc-col-header-cell {
+  background: #f5f6fc;
+  padding: 10px 0;
+}
+
+:host ::ng-deep .fc .fc-col-header-cell-cushion {
+  color: #64708a;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+:host ::ng-deep .fc .fc-daygrid-day-number {
+  color: #34405a;
+  font-size: 12px;
+  text-decoration: none;
+  padding: 8px;
+}
+
+:host ::ng-deep .fc .fc-day-today {
+  background: #f0f2ff !important;
+}
+
+/* EVENTS */
+
 :host ::ng-deep .fc .fc-event {
   font-size: 11px;
+  padding: 3px 5px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+/* BORDERS */
+
+:host ::ng-deep .fc-theme-standard td,
+:host ::ng-deep .fc-theme-standard th {
+  border-color: #edf0f6;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 750px) {
+  .wrap {
+    flex-direction: column;
+    padding: 15px;
+  }
+
+  .side {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cal {
+    padding: 12px;
+  }
+
+  :host ::ng-deep .fc .fc-toolbar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  :host ::ng-deep .fc .fc-toolbar-title {
+    font-size: 16px;
+  }
 }
