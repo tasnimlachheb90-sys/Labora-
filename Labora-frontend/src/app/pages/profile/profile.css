@@ -62,3 +62,7 @@
 .info-item span {
   color: #718096;
 }
+h2,a,p{
+  font-style: italic;
+}
+

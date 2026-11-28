@@ -1,10 +1,8 @@
-
 const fs = require("fs");
 const path = require("path");
 const Equipment = require("../models/Equipment");
 const { parseSearchParams } = require("../utils/queryParser");
 const { searchEquipment } = require("../services/equipmentQuery.service");
-
 const deleteImage = (filename) => {
   if (!filename) return;
   fs.unlink(path.join(__dirname, "..", "uploads", filename), () => {});

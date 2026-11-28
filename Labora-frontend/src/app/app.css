@@ -942,3 +942,6 @@ html {
     height: 280px;
   }
 }
+h2,a,p{
+  font-style: italic;
+}

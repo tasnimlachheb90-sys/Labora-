@@ -432,4 +432,8 @@
   background: #405675;
 }
 /* SIDEBAR */
+h2,a,p{
+  font-style: italic;
+}
+
 
