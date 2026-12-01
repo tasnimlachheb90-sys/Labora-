@@ -1,9 +1,9 @@
+
 const fs = require("fs");
 const path = require("path");
 const Equipment = require("../models/Equipment");
 const { parseSearchParams } = require("../utils/queryParser");
 const { searchEquipment } = require("../services/equipmentQuery.service");
-
 
 const deleteImage = (filename) => {
   if (!filename) return;
@@ -20,7 +20,7 @@ const pickEquipmentFields = (body) => {
   if (body.name !== undefined) data.name = body.name;
   if (body.description !== undefined) data.description = body.description;
   if (body.category !== undefined) data.category = body.category;
-  if (body.status !== undefined) data.status = body.status;
+  if (body.status !== undefined && body.status !== "") data.status = body.status;
   return data;
 };
 
@@ -48,7 +48,9 @@ exports.create = async (req, res) => {
 // Read all
 exports.getAll = async (req, res) => {
   try {
-    const list = await Equipment.findAll({ order: [["createdAt", "DESC"]] });
+    const list = await Equipment.findAll({
+      order: [["createdAt", "DESC"]]
+    });
     res.json(list);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -62,7 +64,9 @@ exports.getOne = async (req, res) => {
       return res.status(400).json({ message: "Invalid equipment ID" });
     }
     const equipment = await Equipment.findByPk(Number(req.params.id));
-    if (!equipment) return res.status(404).json({ message: "Introuvable" });
+    if (!equipment) {
+      return res.status(404).json({ message: "Introuvable" });
+    }
     res.json(equipment);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -93,6 +97,7 @@ exports.update = async (req, res) => {
       deleteImage(equipment.image);
       data.image = req.file.filename;
     }
+
     await equipment.update(data);
     res.json(equipment);
   } catch (err) {
@@ -108,7 +113,9 @@ exports.remove = async (req, res) => {
       return res.status(400).json({ message: "Invalid equipment ID" });
     }
     const equipment = await Equipment.findByPk(Number(req.params.id));
-    if (!equipment) return res.status(404).json({ message: "Introuvable" });
+    if (!equipment) {
+      return res.status(404).json({ message: "Introuvable" });
+    }
     deleteImage(equipment.image);
     await equipment.destroy();
     res.json({ message: "Supprimé" });
@@ -116,7 +123,8 @@ exports.remove = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
-// ===== Student 4: search + filters =====
+
+// Search + filters
 exports.search = async (req, res) => {
   try {
     const params = parseSearchParams(req.query);
@@ -127,6 +135,7 @@ exports.search = async (req, res) => {
   }
 };
 
+// Get filters
 exports.getFilters = async (req, res) => {
   try {
     const get = async (col) =>
@@ -140,13 +149,12 @@ exports.getFilters = async (req, res) => {
         .map((r) => r[col])
         .filter((v) => v !== null && v !== "");
 
-    const [categories, statuses] = await Promise.all([
-      get("category"),
-      get("status"),
-    ]);
-
-    res.json({ categories, statuses });
+    res.json({
+      categories: await get("category"),
+      statuses: await get("status"),
+    });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
+

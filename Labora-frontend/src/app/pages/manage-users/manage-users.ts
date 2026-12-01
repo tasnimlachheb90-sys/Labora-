@@ -15,14 +15,17 @@ export class ManageUsers implements OnInit {
   showForm = signal(false);
   showEditForm = signal(false);
 
+  // New user form
   newUser = {
     firstname: '',
     lastname: '',
     email: '',
     username: '',
-    password: ''
+    password: '',
+    role: 'Student'
   };
 
+  // Edit user form
   editedUser = {
     id: 0,
     firstname: '',
@@ -50,15 +53,29 @@ export class ManageUsers implements OnInit {
     });
   }
 
+  // Reset new user form
+  resetNewUser(): void {
+    this.newUser = {
+      firstname: '',
+      lastname: '',
+      email: '',
+      username: '',
+      password: '',
+      role: 'Student'
+    };
+  }
+
+  // Add user (Admin)
   addUser(): void {
     if (
       !this.newUser.firstname.trim() ||
       !this.newUser.lastname.trim() ||
       !this.newUser.email.trim() ||
       !this.newUser.username.trim() ||
-      !this.newUser.password
+      !this.newUser.password ||
+      !this.newUser.role
     ) {
-      alert('All fields are required');
+      alert('Please fill in all fields.');
       return;
     }
 
@@ -67,27 +84,24 @@ export class ManageUsers implements OnInit {
       lastname: this.newUser.lastname.trim(),
       email: this.newUser.email.trim(),
       username: this.newUser.username.trim(),
-      password: this.newUser.password
+      password: this.newUser.password,
+      role: this.newUser.role
     }).subscribe({
       next: (response) => {
-        alert(response.message);
-        this.newUser = {
-          firstname: '',
-          lastname: '',
-          email: '',
-          username: '',
-          password: ''
-        };
+        alert(response.message || 'User created successfully!');
+        this.resetNewUser();
         this.showForm.set(false);
         this.loadUsers();
       },
       error: (error) => {
-        alert(error.error?.message || 'Erreur lors de la création.');
+        console.error(error);
+        alert(error.error?.message || 'Error creating user.');
       }
     });
   }
 
   deleteUser(id: number): void {
+
     const confirmation = confirm(
       'Are you sure you want to delete this user?'
     );
@@ -110,6 +124,7 @@ export class ManageUsers implements OnInit {
   }
 
   editUser(user: any): void {
+
     this.editedUser = {
       id: user.id,
       firstname: user.firstname,

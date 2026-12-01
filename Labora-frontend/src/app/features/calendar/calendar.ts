@@ -6,7 +6,7 @@ import {
   OnInit,
   OnDestroy
 } from '@angular/core';
-
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { Calendar as FC, EventInput } from '@fullcalendar/core';
@@ -16,7 +16,7 @@ import interactionPlugin from '@fullcalendar/interaction';
 @Component({
   selector: 'app-calendar',
   standalone: true,
-  imports: [FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './calendar.html',
   styleUrl: './calendar.css',
 })

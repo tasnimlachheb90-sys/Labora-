@@ -7,11 +7,7 @@ async function searchEquipment(p) {
 
   if (p.q) {
     const like = { [Op.like]: `%${p.q}%` };
-    where[Op.or] = [
-      { name: like },
-      { description: like },
-      { category: like },
-    ];
+    where[Op.or] = [{ name: like }, { description: like }, { category: like }];
   }
 
   if (p.categories.length) where.category = { [Op.in]: p.categories };

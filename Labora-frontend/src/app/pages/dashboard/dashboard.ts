@@ -64,7 +64,7 @@ export class Dashboard implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    if (this.userRole === 'Admin') {
+    if (this.userRole?.toLowerCase() === 'admin') {
       this.loadStatistics();
     }
   }
